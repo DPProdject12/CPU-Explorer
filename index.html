@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#112e37">
+  <meta name="description" content="Интерактивный учебный атлас современного многоядерного x86-64 процессора. Работает без интернета.">
+  <title>CPU Explorer · Атлас процессора MX-8</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='8' width='48' height='48' rx='10' fill='%23112e37'/%3E%3Crect x='20' y='20' width='24' height='24' rx='4' fill='%237fe2c4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="lessons.js"></script>
+  <script defer src="visual.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header><div class="brand"><span class="brand-icon" aria-hidden="true">▦</span><div><strong>CPU Explorer</strong><small>ЛАБОРАТОРИЯ АППАРАТНОЙ АРХИТЕКТУРЫ</small></div></div><button id="report" class="header-button">Печать / PDF-отчёт</button></header>
+<main id="main">
+  <section class="intro"><div><div class="kicker">ИНТЕРАКТИВНЫЙ ПРАКТИКУМ / 02</div><h1>Внутри процессора<span class="title-dot">.</span></h1><p>От восьми ядер до одной микрооперации. Исследуйте, запускайте, проверяйте.</p></div><div class="progress-card"><span class="kicker">ВАШ ПРОГРЕСС</span><strong id="progress">0 / 12</strong><div class="progress-track"><span id="progress-bar"></span></div></div></section>
+  <div class="spec-strip"><span><b>MX-8</b> / учебная модель</span><span>8 ядер · 16 потоков</span><span>x86-64 · Out-of-Order</span><span>DDR5 · PCIe 5.0</span><span class="model-badge">НЕ КОПИЯ КОММЕРЧЕСКОГО CPU</span></div>
+  <nav class="modes" aria-label="Режим работы"><button data-mode="explore" class="on">01 <span>Изучение</span></button><button data-mode="simulate">02 <span>Выполнение</span></button><button data-mode="practice">03 <span>Практикум</span></button><button data-mode="trainer">04 <span>Тренажёр</span></button><button data-mode="guide">05 <span>Руководство</span></button></nav>
+  <section id="trainer" class="panel trainer" hidden aria-label="Мини-эмулятор инструкций"><div class="kicker">04 / ЛАБОРАТОРИЯ ИНСТРУКЦИЙ</div><div class="trainer-head"><div><h2>Мини-эмулятор <span>/ регистры, ALU и кэш</span></h2><p class="muted">Введите простые инструкции и наблюдайте логическое состояние учебного CPU. Это не эмулятор x86 и не модель тактов.</p></div><div class="trainer-status" id="emu-status">ГОТОВ</div></div><div class="trainer-grid"><div><label>Программа <textarea id="program" spellcheck="false" rows="9">MOV R1, 5
+MOV R2, 7
+ADD R1, R2
+STORE R1, [100]
+LOAD R3, [100]</textarea></label><div class="trainer-actions"><button id="emu-run" class="primary">▶ Выполнить всё</button><button id="emu-step">Один шаг →</button><button id="emu-reset">↺ Сбросить</button><button id="emu-example">Загрузить пример</button></div><p class="fine">Поддерживаются: MOV, ADD, SUB, MUL, AND, OR, XOR, CMP, LOAD, STORE. Регистры: R0–R7. Числа — целые.</p><div id="emu-log" class="emu-log" aria-live="polite"></div></div><div><div class="mini-heading">РЕГИСТРЫ И ФЛАГИ</div><div id="registers" class="registers"></div><div class="mini-heading cache-heading">КЭШ / ПАМЯТЬ</div><div id="cache-table" class="cache-table"></div></div></div><div class="pipeline-wrap"><div class="mini-heading">ПОСЛЕДОВАТЕЛЬНОСТЬ СОБЫТИЙ</div><div id="pipeline" class="pipeline"></div></div></section>
+  <section id="guide" class="panel guide" hidden></section>
+  <section id="exercise" class="panel exercise" hidden aria-label="Учебное задание"></section>
+  <div id="workspace" class="layout">
+    <section class="panel map-panel">
+      <div class="panel-heading"><div><div class="kicker">01 / ИНТЕРАКТИВНАЯ КАРТА</div><h2 id="map-title">MX-8 <span>/ компоновка процессора</span></h2></div><button id="labels" aria-pressed="true">Подписи: вкл.</button></div>
+      <div class="view-tabs" role="group" aria-label="Уровень схемы"><button id="package-view" class="on">Весь процессор</button><button id="core-view">Внутри ядра</button><label>Ядро <select id="core-picker" aria-label="Номер ядра"></select></label></div>
+      <div class="toolbar"><label class="grow">Быстрый переход<select id="node-picker"></select></label><label>Категория<select id="category"><option value="">Все блоки</option></select></label></div>
+      <div class="instrument"><div class="scale"><span id="map-caption">MX–8 / LOGICAL FLOORPLAN</span><div><button id="zoom-out" aria-label="Уменьшить схему">−</button><button id="zoom-reset" title="Сбросить масштаб">100%</button><button id="zoom-in" aria-label="Увеличить схему">+</button></div></div><div id="viewport" class="viewport"><svg id="diagram" viewBox="0 0 960 700" role="group" aria-label="Интерактивная схема процессора"></svg></div></div>
+      <div id="legend" class="legend"></div>
+      <p class="map-hint" id="map-hint">Нажмите на блок, чтобы изучить его. На карточке ядра можно открыть подробную схему.</p>
+      <section id="simulation" class="simulation" hidden>
+        <div class="kicker">СТЕНД / ВЫПОЛНЕНИЕ МИКРООПЕРАЦИЙ</div>
+        <h3>Проследите работу процессора</h3>
+        <label>Сценарий<select id="scenario"></select></label>
+        <div class="sim-controls"><button id="play" class="primary">▶ Запустить</button><button id="step">Один шаг →</button><button id="restart">↺ Сначала</button><label>Темп<select id="speed"><option value="1800">Медленно</option><option value="1100" selected>Обычно</option><option value="550">Быстро</option></select></label></div>
+        <div class="step-track" id="step-track"></div>
+        <div class="sim-narration" aria-live="polite"><div class="kicker" id="step-counter"></div><h3 id="step-title"></h3><p id="step-description"></p></div>
+        <p class="fine">Анимация событий, не эмулятор: интервалы не равны тактам CPU. Стрелки обозначают логические зависимости, а не физические проводники.</p>
+      </section>
+    </section>
+    <aside class="panel detail-panel"><div class="kicker">02 / ПАСПОРТ УЗЛА</div><div id="node-meta" class="node-meta"></div><h2 id="node-title"></h2><p id="node-subtitle" class="muted"></p><div class="detail-tabs" role="group" aria-label="Раздел карточки"><button data-tab="about" class="on">Назначение</button><button data-tab="links">Связи</button><button data-tab="facts">Нюансы</button></div><div id="detail"></div><div class="aside-note"><span aria-hidden="true">◈</span><p>Схема функциональная. Геометрия блоков не отражает их площадь на реальном кристалле.</p></div><details><summary>Параметры MX-8</summary><div id="specifications"></div></details><details><summary>Словарь терминов</summary><div id="glossary"></div></details></aside>
+  </div>
+  <section class="panel history"><div class="panel-heading"><div><div class="kicker">03 / РЕЗУЛЬТАТЫ</div><h2>Журнал практикума</h2></div><div class="history-actions"><button id="export">Экспорт JSON</button><button id="reset" class="danger">Сбросить</button></div></div><label class="student-label">Имя для отчёта<input id="student" maxlength="80" placeholder="Необязательно" autocomplete="name"></label><div id="history"></div><p id="storage-status" class="fine" role="status">Результаты сохраняются только в этом браузере.</p></section>
+  <section id="print-report" aria-label="Отчёт для печати"></section>
+  <footer><span>CPU Explorer / MX-8 · v1.0</span><span>Автономно. Без библиотек, трекеров и сетевых запросов.</span><a href="https://github.com/DPProdject12/Motherboard-" target="_blank" rel="noopener noreferrer">Исходная идея: атлас материнской платы ↗</a></footer>
+</main>
+<noscript><p class="panel">Для работы интерактивной схемы включите JavaScript в браузере.</p></noscript>
+</body></html>
